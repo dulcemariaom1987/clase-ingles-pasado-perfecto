@@ -1,0 +1,702 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .clase-wrap { background: #fff; color: #111; font-size: 16px; line-height: 1.7; padding: 0 0 3rem; }
+  .hero { background: linear-gradient(135deg, #1565C0 0%, #1E88E5 60%, #42A5F5 100%); color: #fff; padding: 2.5rem 2rem 2rem; border-radius: 0 0 2rem 2rem; text-align: center; }
+  .hero .badge { display: inline-block; background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 2rem; font-size: 13px; padding: 4px 14px; margin-bottom: 12px; letter-spacing: 0.05em; }
+  .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .hero p { font-size: 1rem; opacity: 0.9; }
+  .timer-bar { background: #E3F2FD; border-bottom: 2px solid #1E88E5; padding: 8px 2rem; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #1565C0; font-weight: 500; }
+  .section { padding: 1.8rem 2rem 1.2rem; border-bottom: 1.5px solid #E3F2FD; }
+  .section:last-child { border-bottom: none; }
+  .section-label { display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem; }
+  .section-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+  .icon-blue { background: #1E88E5; color: #fff; }
+  .icon-green { background: #43A047; color: #fff; }
+  .icon-orange { background: #FB8C00; color: #fff; }
+  .icon-purple { background: #8E24AA; color: #fff; }
+  .icon-pink { background: #E91E63; color: #fff; }
+  .icon-teal { background: #00ACC1; color: #fff; }
+  .section-title { font-size: 1.2rem; font-weight: 700; color: #1565C0; }
+  .section-subtitle { font-size: 13px; color: #666; }
+  .time-chip { margin-left: auto; background: #E3F2FD; color: #1565C0; border-radius: 2rem; padding: 3px 12px; font-size: 12px; font-weight: 600; }
+  .box { background: #F8FBFF; border: 1.5px solid #BBDEFB; border-radius: 14px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .box.green { background: #F1F8E9; border-color: #C5E1A5; }
+  .box.orange { background: #FFF8E1; border-color: #FFE082; }
+  .box.purple { background: #F3E5F5; border-color: #CE93D8; }
+  .formula-box { background: #1E88E5; color: #fff; border-radius: 14px; padding: 1.2rem 1.6rem; margin: 1rem 0; font-size: 1.1rem; font-weight: 600; text-align: center; letter-spacing: 0.04em; }
+  .formula-box span { opacity: 0.85; font-weight: 400; font-size: 0.85em; display: block; margin-top: 4px; }
+  .example-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; }
+  .example-row .en { background: #1E88E5; color: #fff; border-radius: 8px; padding: 6px 14px; font-size: 0.97rem; font-weight: 500; }
+  .example-row .es { color: #555; font-size: 0.93rem; padding: 6px 0; }
+  .audio-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 2px solid #1E88E5; color: #1565C0; border-radius: 2rem; padding: 8px 18px; font-size: 0.97rem; font-weight: 600; cursor: pointer; transition: all 0.18s; margin: 6px 0; }
+  .audio-btn:hover { background: #1E88E5; color: #fff; }
+  .audio-btn .play-ico { font-size: 18px; }
+  .audio-btn.playing { background: #1565C0; color: #fff; border-color: #1565C0; }
+  .audio-btn.done { border-color: #43A047; color: #43A047; }
+  .exercise-box { background: #fff; border: 1.5px solid #BBDEFB; border-radius: 14px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .q-num { display: inline-block; background: #1E88E5; color: #fff; border-radius: 50%; width: 26px; height: 26px; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; margin-right: 8px; flex-shrink: 0; }
+  .q-row { display: flex; align-items: flex-start; gap: 4px; margin-bottom: 10px; font-size: 0.97rem; }
+  .opts { display: flex; flex-direction: column; gap: 6px; margin-left: 34px; }
+  .opt-btn { background: #F0F7FF; border: 1.5px solid #BBDEFB; border-radius: 8px; padding: 7px 14px; font-size: 0.95rem; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .opt-btn:hover { background: #BBDEFB; }
+  .opt-btn.selected-correct { background: #E8F5E9; border-color: #43A047; color: #2E7D32; font-weight: 600; }
+  .opt-btn.selected-wrong { background: #FFEBEE; border-color: #E53935; color: #B71C1C; }
+  .feedback { margin-left: 34px; margin-top: 4px; font-size: 13px; font-weight: 600; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { color: #43A047; }
+  .feedback.no { color: #E53935; }
+  textarea.write-area { width: 100%; border: 1.5px solid #BBDEFB; border-radius: 10px; padding: 10px 14px; font-size: 0.97rem; font-family: var(--font-sans); resize: vertical; min-height: 70px; outline: none; transition: border 0.15s; background: #F8FBFF; }
+  textarea.write-area:focus { border-color: #1E88E5; background: #fff; }
+  input.fill-input { border: none; border-bottom: 2px solid #1E88E5; background: transparent; font-size: 1rem; font-family: var(--font-sans); padding: 2px 6px; width: 120px; outline: none; color: #111; margin: 0 4px; }
+  input.fill-input:focus { border-bottom-color: #E91E63; }
+  .fill-row { margin-bottom: 10px; font-size: 0.97rem; line-height: 2.2; }
+  .reading-text { background: #F8FBFF; border-left: 4px solid #1E88E5; border-radius: 0 12px 12px 0; padding: 1.2rem 1.4rem; margin: 1rem 0; font-size: 0.97rem; line-height: 1.9; color: #222; }
+  .reading-text strong { color: #1565C0; }
+  .progress-dots { display: flex; gap: 6px; justify-content: center; padding: 1.2rem 0 0.5rem; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #BBDEFB; transition: background 0.3s; }
+  .dot.active { background: #1E88E5; }
+  .dot.done { background: #43A047; }
+  .tarea-hero { background: linear-gradient(135deg, #6A1B9A 0%, #AB47BC 100%); color: #fff; padding: 1.8rem 2rem; border-radius: 14px; margin-bottom: 1.2rem; }
+  .tarea-hero h2 { font-size: 1.4rem; font-weight: 700; }
+  .tarea-hero p { opacity: 0.9; font-size: 0.95rem; margin-top: 4px; }
+  .participles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0.8rem 0; }
+  .pp-card { background: #E3F2FD; border: 1.5px solid #90CAF9; border-radius: 10px; padding: 8px 12px; text-align: center; }
+  .pp-card .inf { font-size: 12px; color: #1565C0; font-weight: 600; }
+  .pp-card .past { font-size: 15px; font-weight: 700; color: #0D47A1; }
+  .pp-card .es { font-size: 11px; color: #666; margin-top: 2px; }
+  .section-tag { display: inline-block; background: #1E88E5; color: #fff; border-radius: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; margin-bottom: 8px; letter-spacing: 0.06em; }
+  .section-tag.g { background: #43A047; }
+  .section-tag.o { background: #FB8C00; }
+  .section-tag.p { background: #8E24AA; }
+  .section-tag.t { background: #00ACC1; }
+  .divider { border: none; border-top: 2px dashed #BBDEFB; margin: 1.5rem 0; }
+  .highlight { color: #1565C0; font-weight: 700; }
+  .check-btn { background: #1E88E5; color: #fff; border: none; border-radius: 2rem; padding: 9px 22px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+  .check-btn:hover { background: #1565C0; }
+  .check-btn.green { background: #43A047; }
+  .tooltip { display: inline-block; background: #FFF9C4; border: 1px solid #F9A825; border-radius: 6px; font-size: 12px; color: #5D4037; padding: 2px 8px; margin-left: 6px; }
+  @media (max-width: 600px) { .hero h1 { font-size: 1.4rem; } .section { padding: 1.2rem 1rem; } .formula-box { font-size: 0.97rem; } }
+</style>
+
+<div class="clase-wrap">
+
+<div class="hero">
+  <div class="badge">🎓 Clase de Inglés · Nivel Básico</div>
+  <h1>El Pasado Perfecto</h1>
+  <p><strong>HAD + Past Participle</strong> · Clase completa con Listening, Reading y Writing</p>
+</div>
+
+<div class="timer-bar">
+  <span>⏱</span>
+  <span>Duración estimada: <strong>40 minutos</strong></span>
+  <span style="margin-left:auto; opacity:0.7">🇺🇸 Inglés americano</span>
+</div>
+
+<!-- SECCIÓN 1: INTRODUCCIÓN -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-blue">1</div>
+    <div>
+      <div class="section-title">¿Qué es el Pasado Perfecto?</div>
+      <div class="section-subtitle">Introducción al tema</div>
+    </div>
+    <div class="time-chip">⏱ 5 min</div>
+  </div>
+
+  <div class="box">
+    <p style="font-size:0.97rem;">Imagina que antes de hacer algo, <strong>ya habías hecho otra cosa antes</strong>. El Pasado Perfecto sirve para hablar de esa acción que ocurrió <em>primero</em>, antes de otra acción en el pasado.</p>
+  </div>
+
+  <div class="box orange">
+    <p style="font-size:0.95rem; margin-bottom:8px;">📌 <strong>Ejemplo en español:</strong></p>
+    <p style="font-size:1rem;">Cuando llegué a casa, <span class="highlight">ya había comido</span>.</p>
+    <p style="font-size:0.9rem; color:#888; margin-top:4px;">→ Primero comí, después llegué a casa.</p>
+  </div>
+
+  <div class="formula-box">
+    SUJETO &nbsp;+&nbsp; HAD &nbsp;+&nbsp; PARTICIPIO PASADO
+    <span>Ejemplo: She had eaten → Ella había comido</span>
+  </div>
+
+  <div class="box green">
+    <p style="font-size:0.9rem; margin-bottom:8px;"><strong>📋 HAD es igual para todas las personas:</strong></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:0.93rem;">
+      <span>I had eaten</span><span style="color:#555">yo había comido</span>
+      <span>You had eaten</span><span style="color:#555">tú habías comido</span>
+      <span>He/She had eaten</span><span style="color:#555">él/ella había comido</span>
+      <span>We had eaten</span><span style="color:#555">nosotros habíamos comido</span>
+      <span>They had eaten</span><span style="color:#555">ellos habían comido</span>
+    </div>
+  </div>
+
+  <div class="box purple">
+    <p style="font-size:0.9rem;"><strong>💡 Tip:</strong> En la conversación rápida se usa la contracción <strong>'d</strong>: &nbsp;<em>She'd eaten, I'd studied</em></p>
+  </div>
+</div>
+
+<!-- SECCIÓN 2: PARTICIPIOS PASADOS -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-purple">2</div>
+    <div>
+      <div class="section-title">Participios Pasados más comunes</div>
+      <div class="section-subtitle">Los necesitas para formar el Pasado Perfecto</div>
+    </div>
+    <div class="time-chip">⏱ 5 min</div>
+  </div>
+
+  <div class="box">
+    <p style="font-size:0.9rem; margin-bottom:10px;">Los verbos regulares añaden <strong style="color:#1565C0">-ed</strong> para formar el participio. Los irregulares hay que memorizarlos. Aquí los más importantes:</p>
+    <div class="participles-grid">
+      <div class="pp-card"><div class="inf">eat → </div><div class="past">eaten</div><div class="es">comido</div></div>
+      <div class="pp-card"><div class="inf">go → </div><div class="past">gone</div><div class="es">ido</div></div>
+      <div class="pp-card"><div class="inf">see → </div><div class="past">seen</div><div class="es">visto</div></div>
+      <div class="pp-card"><div class="inf">do → </div><div class="past">done</div><div class="es">hecho</div></div>
+      <div class="pp-card"><div class="inf">have → </div><div class="past">had</div><div class="es">tenido</div></div>
+      <div class="pp-card"><div class="inf">speak → </div><div class="past">spoken</div><div class="es">hablado</div></div>
+      <div class="pp-card"><div class="inf">write → </div><div class="past">written</div><div class="es">escrito</div></div>
+      <div class="pp-card"><div class="inf">take → </div><div class="past">taken</div><div class="es">tomado</div></div>
+      <div class="pp-card"><div class="inf">finish → </div><div class="past">finished</div><div class="es">terminado</div></div>
+      <div class="pp-card"><div class="inf">study → </div><div class="past">studied</div><div class="es">estudiado</div></div>
+      <div class="pp-card"><div class="inf">live → </div><div class="past">lived</div><div class="es">vivido</div></div>
+      <div class="pp-card"><div class="inf">arrive → </div><div class="past">arrived</div><div class="es">llegado</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN 3: EJEMPLOS CON AUDIO -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-teal">3</div>
+    <div>
+      <div class="section-title">Oraciones de ejemplo</div>
+      <div class="section-subtitle">Escucha y lee cada oración</div>
+    </div>
+    <div class="time-chip">⏱ 5 min</div>
+  </div>
+
+  <p style="font-size:0.9rem; color:#555; margin-bottom:1rem;">Haz clic en <strong>▶ Escuchar</strong> en cada oración para oírla en inglés americano:</p>
+
+  <div class="exercise-box">
+    <div class="example-row"><span class="en">She had finished her homework before dinner.</span></div>
+    <div style="color:#555; font-size:0.92rem; margin: 2px 0 8px;">→ Ella había terminado su tarea antes de cenar.</div>
+    <button class="audio-btn" onclick="speakText('She had finished her homework before dinner.', this)"><span class="play-ico">▶</span> Escuchar</button>
+  </div>
+
+  <div class="exercise-box">
+    <div class="example-row"><span class="en">They had never seen the ocean before that trip.</span></div>
+    <div style="color:#555; font-size:0.92rem; margin: 2px 0 8px;">→ Ellos nunca habían visto el océano antes de ese viaje.</div>
+    <button class="audio-btn" onclick="speakText('They had never seen the ocean before that trip.', this)"><span class="play-ico">▶</span> Escuchar</button>
+  </div>
+
+  <div class="exercise-box">
+    <div class="example-row"><span class="en">I had already eaten when you called.</span></div>
+    <div style="color:#555; font-size:0.92rem; margin: 2px 0 8px;">→ Yo ya había comido cuando llamaste.</div>
+    <button class="audio-btn" onclick="speakText('I had already eaten when you called.', this)"><span class="play-ico">▶</span> Escuchar</button>
+  </div>
+
+  <div class="exercise-box">
+    <div class="example-row"><span class="en">He had studied English before moving to New York.</span></div>
+    <div style="color:#555; font-size:0.92rem; margin: 2px 0 8px;">→ Él había estudiado inglés antes de mudarse a Nueva York.</div>
+    <button class="audio-btn" onclick="speakText('He had studied English before moving to New York.', this)"><span class="play-ico">▶</span> Escuchar</button>
+  </div>
+
+  <div class="exercise-box">
+    <div class="example-row"><span class="en">We had never traveled together before last summer.</span></div>
+    <div style="color:#555; font-size:0.92rem; margin: 2px 0 8px;">→ Nunca habíamos viajado juntos antes del verano pasado.</div>
+    <button class="audio-btn" onclick="speakText('We had never traveled together before last summer.', this)"><span class="play-ico">▶</span> Escuchar</button>
+  </div>
+</div>
+
+<!-- SECCIÓN 4: NEGATIVA E INTERROGATIVA -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-orange">4</div>
+    <div>
+      <div class="section-title">Negativa e Interrogativa</div>
+      <div class="section-subtitle">Cómo negar y preguntar en Pasado Perfecto</div>
+    </div>
+    <div class="time-chip">⏱ 5 min</div>
+  </div>
+
+  <div class="box">
+    <div class="section-tag">NEGATIVA</div>
+    <div class="formula-box" style="margin-top:6px; font-size:1rem;">SUJETO &nbsp;+&nbsp; HAD NOT (hadn't) &nbsp;+&nbsp; PARTICIPIO</div>
+    <div class="exercise-box" style="margin:8px 0 0;">
+      <span class="en" style="background:#E53935; color:#fff; border-radius:8px; padding:5px 12px; font-size:0.95rem; display:inline-block; margin-bottom:6px;">She hadn't eaten yet.</span>
+      <div style="font-size:0.9rem; color:#555;">→ Ella todavía no había comido.</div>
+      <button class="audio-btn" onclick="speakText('She hadn\u0027t eaten yet.', this)" style="margin-top:8px;"><span class="play-ico">▶</span> Escuchar</button>
+    </div>
+  </div>
+
+  <div class="box purple" style="margin-top:10px;">
+    <div class="section-tag p">INTERROGATIVA</div>
+    <div class="formula-box" style="margin-top:6px; font-size:1rem; background:#8E24AA;">HAD &nbsp;+&nbsp; SUJETO &nbsp;+&nbsp; PARTICIPIO &nbsp;+&nbsp; ?</div>
+    <div class="exercise-box" style="margin:8px 0 0; background:#F3E5F5; border-color:#CE93D8;">
+      <span style="background:#8E24AA; color:#fff; border-radius:8px; padding:5px 12px; font-size:0.95rem; display:inline-block; margin-bottom:6px;">Had she finished the test?</span>
+      <div style="font-size:0.9rem; color:#555;">→ ¿Había terminado ella el examen?</div>
+      <button class="audio-btn" onclick="speakText('Had she finished the test?', this)" style="margin-top:8px;"><span class="play-ico">▶</span> Escuchar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN 5: LISTENING -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-green">5</div>
+    <div>
+      <div class="section-title">🎧 Listening — Práctica de escucha</div>
+      <div class="section-subtitle">Escucha el texto y responde las preguntas</div>
+    </div>
+    <div class="time-chip">⏱ 7 min</div>
+  </div>
+
+  <div class="box">
+    <p style="font-size:0.9rem; color:#555; margin-bottom:10px;">1. Haz clic en ▶ para escuchar el texto en inglés americano.<br>2. Puedes escucharlo <strong>máximo 3 veces</strong>.<br>3. Luego responde las preguntas de comprensión.</p>
+    <div id="listen-counter" style="font-size:13px; color:#1565C0; margin-bottom:8px;">Reproducciones disponibles: <strong id="plays-left">3</strong></div>
+    <button class="audio-btn" id="listening-main-btn" onclick="playListeningMain(this)"><span class="play-ico">▶</span> Reproducir el texto completo</button>
+  </div>
+
+  <div class="box orange">
+    <p style="font-size:0.88rem; color:#795548; margin-bottom:4px;"><strong>📌 Texto que escucharás</strong> (no lo leas hasta después de escuchar si quieres más desafío):</p>
+    <details style="margin-top:6px;">
+      <summary style="cursor:pointer; font-size:0.9rem; color:#1565C0; font-weight:600;">Ver el texto 👁</summary>
+      <div class="reading-text" style="margin-top:10px; background:#FFFDE7; border-left-color:#F9A825;">
+        <p>By the time Maria arrived at the restaurant, her friends <strong>had already ordered</strong> the food. She felt bad because she <strong>had forgotten</strong> to set her alarm. When she sat down, the waiter told her that the kitchen <strong>had just closed</strong> for new orders. Luckily, her friends <strong>had saved</strong> some food for her. After dinner, they realized they <strong>had never visited</strong> that neighborhood before. It was a lovely evening despite everything.</p>
+      </div>
+    </details>
+  </div>
+
+  <p style="font-size:0.95rem; font-weight:600; color:#1565C0; margin: 1rem 0 0.5rem;">Preguntas de comprensión:</p>
+
+  <div class="exercise-box" id="lq1">
+    <div class="q-row"><span class="q-num">1</span><span>¿Qué había pasado cuando María llegó al restaurante?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'lq1',true)">Sus amigos ya habían pedido la comida.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq1',false)">Sus amigos aún no habían llegado.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq1',false)">El restaurante ya había cerrado.</button>
+    </div>
+    <div class="feedback" id="fb-lq1"></div>
+  </div>
+
+  <div class="exercise-box" id="lq2">
+    <div class="q-row"><span class="q-num">2</span><span>¿Por qué María llegó tarde?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'lq2',false)">Porque había perdido el autobús.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq2',true)">Porque había olvidado poner la alarma.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq2',false)">Porque había tenido una reunión.</button>
+    </div>
+    <div class="feedback" id="fb-lq2"></div>
+  </div>
+
+  <div class="exercise-box" id="lq3">
+    <div class="q-row"><span class="q-num">3</span><span>¿Qué habían hecho los amigos de María?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'lq3',false)">Le habían comprado un regalo.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq3',false)">Se habían ido del restaurante.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq3',true)">Le habían guardado algo de comida.</button>
+    </div>
+    <div class="feedback" id="fb-lq3"></div>
+  </div>
+
+  <div class="exercise-box" id="lq4">
+    <div class="q-row"><span class="q-num">4</span><span>¿Cuántas veces aparece "had" en el texto?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'lq4',false)">3 veces</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq4',false)">4 veces</button>
+      <button class="opt-btn" onclick="checkOpt(this,'lq4',true)">5 veces</button>
+    </div>
+    <div class="feedback" id="fb-lq4"></div>
+  </div>
+</div>
+
+<!-- SECCIÓN 6: READING -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-blue">6</div>
+    <div>
+      <div class="section-title">📖 Reading — Práctica de lectura</div>
+      <div class="section-subtitle">Lee el texto y responde las preguntas</div>
+    </div>
+    <div class="time-chip">⏱ 7 min</div>
+  </div>
+
+  <button class="audio-btn" onclick="speakFullReading(this)"><span class="play-ico">▶</span> Escuchar el texto de lectura</button>
+
+  <div class="reading-text" id="reading-full-text">
+    <p>Jake was very nervous on the morning of his job interview. He <strong>had prepared</strong> his presentation the night before. He <strong>had also ironed</strong> his best shirt and <strong>had polished</strong> his shoes. However, when he arrived at the office, he realized he <strong>had left</strong> his portfolio at home. Fortunately, the interviewer said that other candidates <strong>had forgotten</strong> their documents before too. Jake took a deep breath and started the interview. By the end, he felt confident because he <strong>had practiced</strong> his answers so many times.</p>
+  </div>
+
+  <p style="font-size:0.95rem; font-weight:600; color:#1565C0; margin: 1rem 0 0.5rem;">Preguntas de comprensión:</p>
+
+  <div class="exercise-box" id="rq1">
+    <div class="q-row"><span class="q-num">1</span><span>¿Qué había hecho Jake la noche anterior?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'rq1',true)">Había preparado su presentación.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq1',false)">Había practicado conducir.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq1',false)">Había comprado ropa nueva.</button>
+    </div>
+    <div class="feedback" id="fb-rq1"></div>
+  </div>
+
+  <div class="exercise-box" id="rq2">
+    <div class="q-row"><span class="q-num">2</span><span>¿Qué problema tuvo Jake al llegar a la oficina?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'rq2',false)">Había llegado muy tarde.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq2',true)">Había olvidado su portafolio en casa.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq2',false)">Había perdido su camisa planchada.</button>
+    </div>
+    <div class="feedback" id="fb-rq2"></div>
+  </div>
+
+  <div class="exercise-box" id="rq3">
+    <div class="q-row"><span class="q-num">3</span><span>¿Cómo terminó la entrevista para Jake?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'rq3',false)">Muy mal porque no había practicado.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq3',true)">Bien, porque había practicado sus respuestas muchas veces.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq3',false)">No pudo terminarlа porque llegó tarde.</button>
+    </div>
+    <div class="feedback" id="fb-rq3"></div>
+  </div>
+
+  <div class="exercise-box" id="rq4">
+    <div class="q-row"><span class="q-num">4</span><span>¿Qué le dijo el entrevistador sobre los otros candidatos?</span></div>
+    <div class="opts">
+      <button class="opt-btn" onclick="checkOpt(this,'rq4',false)">Que también habían llegado tarde.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq4',true)">Que otros también habían olvidado sus documentos antes.</button>
+      <button class="opt-btn" onclick="checkOpt(this,'rq4',false)">Que ninguno había traído presentación.</button>
+    </div>
+    <div class="feedback" id="fb-rq4"></div>
+  </div>
+</div>
+
+<!-- SECCIÓN 7: WRITING -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-pink">7</div>
+    <div>
+      <div class="section-title">✏️ Writing — Práctica de escritura</div>
+      <div class="section-subtitle">Practica escribir en Pasado Perfecto</div>
+    </div>
+    <div class="time-chip">⏱ 6 min</div>
+  </div>
+
+  <div class="box">
+    <div class="section-tag o">ACTIVIDAD 1 — Completa los espacios</div>
+    <p style="font-size:0.9rem; color:#555; margin: 6px 0 12px;">Completa cada oración con la forma correcta de HAD + el participio del verbo entre paréntesis:</p>
+
+    <div class="fill-row">1. By the time I woke up, my mom <input class="fill-input" id="w1" placeholder="(cook)"> breakfast.</div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: cook → cooked</div>
+
+    <div class="fill-row">2. They <input class="fill-input" id="w2" placeholder="(never visit)"> Paris before 2020.</div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: visit → visited</div>
+
+    <div class="fill-row">3. She <input class="fill-input" id="w3" placeholder="(already leave)"> when I arrived.</div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: leave → left</div>
+
+    <div class="fill-row">4. He <input class="fill-input" id="w4" placeholder="(not eat)"> anything all day.</div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: hadn't + eaten</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="box green" style="margin-top:10px;">
+    <div class="section-tag g">ACTIVIDAD 2 — Escribe tus propias oraciones</div>
+    <p style="font-size:0.9rem; color:#555; margin: 6px 0 12px;">Escribe <strong>3 oraciones en Pasado Perfecto</strong> usando los verbos que quieras. Puedes hablar de cosas que ya habías hecho antes de algo.</p>
+    <p style="font-size:0.85rem; color:#888; margin-bottom:8px;">Ejemplo: <em>I had finished my dinner before the movie started.</em></p>
+    <textarea class="write-area" placeholder="Escribe aquí tus 3 oraciones en inglés...
+1. 
+2. 
+3. "></textarea>
+  </div>
+
+  <hr class="divider">
+
+  <div class="box purple" style="margin-top:10px;">
+    <div class="section-tag p">ACTIVIDAD 3 — Transforma la oración</div>
+    <p style="font-size:0.9rem; color:#555; margin: 6px 0 12px;">Convierte cada oración afirmativa en <strong>negativa</strong>:</p>
+
+    <div style="margin-bottom:12px;">
+      <p style="font-size:0.95rem; margin-bottom:6px;"><strong>Afirmativa:</strong> <span style="color:#1565C0;">She had studied French.</span>
+      <button class="audio-btn" style="display:inline-flex; padding:4px 10px; font-size:12px; margin-left:8px;" onclick="speakText('She had studied French.', this)"><span class="play-ico" style="font-size:13px;">▶</span> Oír</button></p>
+      <p style="font-size:0.9rem; color:#555; margin-bottom:4px;"><strong>Negativa:</strong></p>
+      <textarea class="write-area" style="min-height:50px;" placeholder="She hadn't..."></textarea>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <p style="font-size:0.95rem; margin-bottom:6px;"><strong>Afirmativa:</strong> <span style="color:#1565C0;">They had arrived early.</span>
+      <button class="audio-btn" style="display:inline-flex; padding:4px 10px; font-size:12px; margin-left:8px;" onclick="speakText('They had arrived early.', this)"><span class="play-ico" style="font-size:13px;">▶</span> Oír</button></p>
+      <p style="font-size:0.9rem; color:#555; margin-bottom:4px;"><strong>Negativa:</strong></p>
+      <textarea class="write-area" style="min-height:50px;" placeholder="They hadn't..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN 8: REPASO FINAL -->
+<div class="section">
+  <div class="section-label">
+    <div class="section-icon icon-teal">8</div>
+    <div>
+      <div class="section-title">📝 Repaso rápido</div>
+      <div class="section-subtitle">¿Qué aprendiste hoy?</div>
+    </div>
+    <div class="time-chip">⏱ 2 min</div>
+  </div>
+
+  <div class="box green">
+    <p style="font-weight:700; color:#2E7D32; margin-bottom:10px;">✅ Resumen de la clase:</p>
+    <ul style="font-size:0.95rem; padding-left:1.2rem; line-height:2.1;">
+      <li>El Pasado Perfecto se forma con <strong>HAD + participio pasado</strong></li>
+      <li>Se usa para acciones que ocurrieron <strong>antes</strong> de otra acción pasada</li>
+      <li>La negación es <strong>HAD NOT / HADN'T + participio</strong></li>
+      <li>La pregunta es <strong>HAD + sujeto + participio?</strong></li>
+      <li>HAD no cambia para ninguna persona</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== TAREA ===================== -->
+<div class="section" style="background:#FAFAFA;">
+  <div class="tarea-hero">
+    <h2>📚 Tarea para casa</h2>
+    <p>Practica por tu cuenta con estos ejercicios. ¡Tómate el tiempo que necesites!</p>
+  </div>
+
+  <div class="box">
+    <p style="font-size:0.85rem; color:#666; margin-bottom:4px;">Esta tarea tiene las mismas secciones que la clase, pero con nuevo contenido. ¡Adelante!</p>
+  </div>
+
+  <!-- TAREA: LISTENING -->
+  <div class="exercise-box" style="border-color:#CE93D8; background:#F3E5F5;">
+    <div class="section-tag p">🎧 TAREA — Listening</div>
+    <p style="font-size:0.9rem; color:#555; margin: 8px 0 10px;">Escucha el siguiente texto <strong>máximo 3 veces</strong> y luego responde las preguntas:</p>
+    <div id="tarea-listen-counter" style="font-size:13px; color:#8E24AA; margin-bottom:8px;">Reproducciones disponibles: <strong id="tarea-plays-left">3</strong></div>
+    <button class="audio-btn" style="border-color:#8E24AA; color:#8E24AA;" id="tarea-listening-btn" onclick="playTareaListening(this)"><span class="play-ico">▶</span> Escuchar texto de tarea</button>
+
+    <div class="box" style="background:#EDE7F6; border-color:#B39DDB; margin-top:12px;">
+      <p style="font-size:0.88rem; color:#4A148C; margin-bottom:4px;"><strong>📌 Texto que escucharás:</strong></p>
+      <details>
+        <summary style="cursor:pointer; font-size:0.9rem; color:#8E24AA; font-weight:600;">Ver el texto 👁</summary>
+        <div class="reading-text" style="margin-top:10px; background:#F3E5F5; border-left-color:#8E24AA;">
+          <p>By the time Lucas got to the airport, his flight <strong>had already departed</strong>. He felt terrible because he <strong>had missed</strong> an important meeting in New York. He called his boss and explained that he <strong>had not checked</strong> the flight time correctly. His boss told him that another colleague <strong>had booked</strong> a later flight for him. Lucas was relieved. He quickly went to the new gate. Luckily, he <strong>had packed</strong> everything he needed the night before, so he was ready to go.</p>
+        </div>
+      </details>
+    </div>
+
+    <p style="font-size:0.93rem; font-weight:600; color:#8E24AA; margin: 1rem 0 0.5rem;">Preguntas:</p>
+
+    <div class="exercise-box" id="tq1" style="background:#fff;">
+      <div class="q-row"><span class="q-num" style="background:#8E24AA;">1</span><span>¿Qué había pasado cuando Lucas llegó al aeropuerto?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'tq1',true)">Su vuelo ya había salido.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq1',false)">Su vuelo había llegado tarde.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq1',false)">Su jefe lo había llamado antes de llegar.</button>
+      </div>
+      <div class="feedback" id="fb-tq1"></div>
+    </div>
+
+    <div class="exercise-box" id="tq2" style="background:#fff;">
+      <div class="q-row"><span class="q-num" style="background:#8E24AA;">2</span><span>¿Cuál fue el error de Lucas?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'tq2',false)">Había llegado al aeropuerto equivocado.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq2',true)">No había revisado bien el horario del vuelo.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq2',false)">Había olvidado su maleta en casa.</button>
+      </div>
+      <div class="feedback" id="fb-tq2"></div>
+    </div>
+
+    <div class="exercise-box" id="tq3" style="background:#fff;">
+      <div class="q-row"><span class="q-num" style="background:#8E24AA;">3</span><span>¿Qué buena noticia recibió Lucas?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'tq3',false)">Que su reunión había sido cancelada.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq3',true)">Que un compañero le había reservado un vuelo posterior.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'tq3',false)">Que su jefe ya había viajado a New York.</button>
+      </div>
+      <div class="feedback" id="fb-tq3"></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TAREA: READING -->
+  <div class="exercise-box" style="border-color:#90CAF9; background:#E3F2FD;">
+    <div class="section-tag">📖 TAREA — Reading</div>
+    <button class="audio-btn" onclick="speakTareaReading(this)" style="margin-bottom:10px;"><span class="play-ico">▶</span> Escuchar el texto de lectura</button>
+    <div class="reading-text" id="tarea-reading-text" style="background:#fff;">
+      <p>Sarah was excited about her first day at university. She <strong>had registered</strong> for her classes online two weeks before. She <strong>had also bought</strong> all her textbooks and <strong>had organized</strong> her backpack the night before. When she got to campus, she realized she <strong>had forgotten</strong> her student ID. A classmate helped her and said that many students <strong>had done</strong> the same thing on their first day. By lunchtime, Sarah felt much better. She was happy because she <strong>had already made</strong> two new friends.</p>
+    </div>
+
+    <p style="font-size:0.93rem; font-weight:600; color:#1565C0; margin: 1rem 0 0.5rem;">Preguntas:</p>
+
+    <div class="exercise-box" id="trq1" style="background:#fff;">
+      <div class="q-row"><span class="q-num">1</span><span>¿Qué había hecho Sarah dos semanas antes?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'trq1',false)">Había visitado el campus por primera vez.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq1',true)">Había registrado sus clases en línea.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq1',false)">Había comprado una computadora nueva.</button>
+      </div>
+      <div class="feedback" id="fb-trq1"></div>
+    </div>
+
+    <div class="exercise-box" id="trq2" style="background:#fff;">
+      <div class="q-row"><span class="q-num">2</span><span>¿Qué problema tuvo Sarah al llegar al campus?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'trq2',true)">Había olvidado su carnet de estudiante.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq2',false)">Había llegado muy tarde a clase.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq2',false)">Había olvidado sus libros de texto.</button>
+      </div>
+      <div class="feedback" id="fb-trq2"></div>
+    </div>
+
+    <div class="exercise-box" id="trq3" style="background:#fff;">
+      <div class="q-row"><span class="q-num">3</span><span>¿Por qué estaba contenta Sarah al final?</span></div>
+      <div class="opts">
+        <button class="opt-btn" onclick="checkOpt(this,'trq3',false)">Porque había encontrado su carnet de estudiante.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq3',true)">Porque ya había hecho dos amigas nuevas.</button>
+        <button class="opt-btn" onclick="checkOpt(this,'trq3',false)">Porque había terminado todas sus clases.</button>
+      </div>
+      <div class="feedback" id="fb-trq3"></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TAREA: WRITING -->
+  <div class="exercise-box" style="border-color:#A5D6A7; background:#F1F8E9;">
+    <div class="section-tag g">✏️ TAREA — Writing</div>
+    <p style="font-size:0.9rem; color:#555; margin: 8px 0 14px;"></p>
+
+    <div class="box green" style="margin-bottom:12px;">
+      <p style="font-weight:600; margin-bottom:8px; font-size:0.95rem;">Actividad 1 — Completa los espacios:</p>
+      <div class="fill-row">1. Before the exam, she <input class="fill-input" id="tw1" placeholder="(study)"> all night.</div>
+      <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: study → studied</div>
+      <div class="fill-row">2. They <input class="fill-input" id="tw2" placeholder="(never try)"> sushi before that day.</div>
+      <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: never → had never tried</div>
+      <div class="fill-row">3. He <input class="fill-input" id="tw3" placeholder="(already go)"> home when I called.</div>
+      <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: go → gone</div>
+      <div class="fill-row">4. We <input class="fill-input" id="tw4" placeholder="(not finish)"> our project yet.</div>
+      <div style="font-size:11px;color:#888;margin-bottom:10px;">Pista: hadn't + finished</div>
+    </div>
+
+    <div class="box" style="background:#DCEDC8; border-color:#AED581; margin-bottom:12px;">
+      <p style="font-weight:600; margin-bottom:8px; font-size:0.95rem;">Actividad 2 — Escribe 3 oraciones propias:</p>
+      <p style="font-size:0.85rem; color:#555; margin-bottom:8px;">Cuenta 3 cosas que ya habías hecho antes de algo importante (puede ser real o inventado).</p>
+      <textarea class="write-area" placeholder="Escribe tus 3 oraciones aquí...
+1. 
+2. 
+3. "></textarea>
+    </div>
+
+    <div class="box orange" style="margin-bottom:4px;">
+      <p style="font-weight:600; margin-bottom:8px; font-size:0.95rem;">Actividad 3 — Transforma a interrogativa:</p>
+      <p style="font-size:0.85rem; color:#555; margin-bottom:12px;">Convierte cada oración afirmativa en una pregunta:</p>
+
+      <div style="margin-bottom:14px;">
+        <p style="font-size:0.95rem; margin-bottom:6px;"><strong>Afirmativa:</strong> <span style="color:#1565C0;">He had traveled to Spain.</span>
+        <button class="audio-btn" style="display:inline-flex; padding:4px 10px; font-size:12px; margin-left:8px;" onclick="speakText('He had traveled to Spain.', this)"><span class="play-ico" style="font-size:13px;">▶</span> Oír</button></p>
+        <p style="font-size:0.9rem; color:#555; margin-bottom:4px;"><strong>Pregunta:</strong></p>
+        <textarea class="write-area" style="min-height:50px;" placeholder="Had he...?"></textarea>
+      </div>
+
+      <div style="margin-bottom:4px;">
+        <p style="font-size:0.95rem; margin-bottom:6px;"><strong>Afirmativa:</strong> <span style="color:#1565C0;">She had finished the report.</span>
+        <button class="audio-btn" style="display:inline-flex; padding:4px 10px; font-size:12px; margin-left:8px;" onclick="speakText('She had finished the report.', this)"><span class="play-ico" style="font-size:13px;">▶</span> Oír</button></p>
+        <p style="font-size:0.9rem; color:#555; margin-bottom:4px;"><strong>Pregunta:</strong></p>
+        <textarea class="write-area" style="min-height:50px;" placeholder="Had she...?"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="box green" style="margin-top:1rem; text-align:center;">
+    <p style="font-size:1.1rem; font-weight:700; color:#2E7D32;">🎉 ¡Excelente trabajo!</p>
+    <p style="font-size:0.9rem; color:#555; margin-top:4px;">Completaste la clase de Pasado Perfecto. ¡Sigue practicando y cada día lo harás mejor!</p>
+  </div>
+
+</div>
+</div>
+
+<script>
+var listeningPlays = 3;
+var tareaListeningPlays = 3;
+var answeredQuestions = {};
+
+function speakText(text, btn) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.rate = 0.88;
+  utt.pitch = 1;
+  if (btn) {
+    btn.classList.add('playing');
+    btn.innerHTML = '<span class="play-ico">⏸</span> Reproduciendo...';
+    utt.onend = function() {
+      btn.classList.remove('playing');
+      btn.classList.add('done');
+      btn.innerHTML = '<span class="play-ico">✔</span> Reproducido';
+      setTimeout(function(){ btn.classList.remove('done'); btn.innerHTML = '<span class="play-ico">▶</span> Escuchar'; }, 2500);
+    };
+  }
+  window.speechSynthesis.speak(utt);
+}
+
+function playListeningMain(btn) {
+  if (listeningPlays <= 0) {
+    btn.innerHTML = '<span class="play-ico">🚫</span> Sin reproducciones';
+    btn.disabled = true;
+    return;
+  }
+  listeningPlays--;
+  document.getElementById('plays-left').textContent = listeningPlays;
+  var text = "By the time Maria arrived at the restaurant, her friends had already ordered the food. She felt bad because she had forgotten to set her alarm. When she sat down, the waiter told her that the kitchen had just closed for new orders. Luckily, her friends had saved some food for her. After dinner, they realized they had never visited that neighborhood before. It was a lovely evening despite everything.";
+  speakText(text, btn);
+  if (listeningPlays === 0) {
+    setTimeout(function(){ btn.disabled = true; btn.innerHTML = '<span class="play-ico">🚫</span> Límite alcanzado'; }, 3000);
+  }
+}
+
+function playTareaListening(btn) {
+  if (tareaListeningPlays <= 0) {
+    btn.innerHTML = '<span class="play-ico">🚫</span> Sin reproducciones';
+    btn.disabled = true;
+    return;
+  }
+  tareaListeningPlays--;
+  document.getElementById('tarea-plays-left').textContent = tareaListeningPlays;
+  var text = "By the time Lucas got to the airport, his flight had already departed. He felt terrible because he had missed an important meeting in New York. He called his boss and explained that he had not checked the flight time correctly. His boss told him that another colleague had booked a later flight for him. Lucas was relieved. He quickly went to the new gate. Luckily, he had packed everything he needed the night before, so he was ready to go.";
+  speakText(text, btn);
+  if (tareaListeningPlays === 0) {
+    setTimeout(function(){ btn.disabled = true; btn.innerHTML = '<span class="play-ico">🚫</span> Límite alcanzado'; }, 3000);
+  }
+}
+
+function speakFullReading(btn) {
+  var text = "Jake was very nervous on the morning of his job interview. He had prepared his presentation the night before. He had also ironed his best shirt and had polished his shoes. However, when he arrived at the office, he realized he had left his portfolio at home. Fortunately, the interviewer said that other candidates had forgotten their documents before too. Jake took a deep breath and started the interview. By the end, he felt confident because he had practiced his answers so many times.";
+  speakText(text, btn);
+}
+
+function speakTareaReading(btn) {
+  var text = "Sarah was excited about her first day at university. She had registered for her classes online two weeks before. She had also bought all her textbooks and had organized her backpack the night before. When she got to campus, she realized she had forgotten her student ID. A classmate helped her and said that many students had done the same thing on their first day. By lunchtime, Sarah felt much better. She was happy because she had already made two new friends.";
+  speakText(text, btn);
+}
+
+function checkOpt(btn, qId, isCorrect) {
+  if (answeredQuestions[qId]) return;
+  answeredQuestions[qId] = true;
+  var container = document.getElementById(qId);
+  var allBtns = container.querySelectorAll('.opt-btn');
+  allBtns.forEach(function(b){ b.style.pointerEvents='none'; });
+  var fb = document.getElementById('fb-' + qId);
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    fb.textContent = '✅ ¡Correcto! Muy bien.';
+    fb.className = 'feedback show ok';
+  } else {
+    btn.classList.add('selected-wrong');
+    fb.textContent = '❌ No es correcto. Intenta leer/escuchar el texto de nuevo.';
+    fb.className = 'feedback show no';
+  }
+}
+</script>
